@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTT Billing System</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 50px;
+        }
+
+        .container {
+            border: 2px solid black;
+            padding: 20px;
+            width: 300px;
+            margin: 0 auto;
+        }
+
+        select,
+        input {
+            padding: 5px;
+            margin-bottom: 15px;
+        }
+
+        .result-line {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .error {
+            color: red;
+            font-weight: bold;
+            display: none;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Billing System</h2>
+
+        <div class="form-group">
+            <label>Select Platform:</label>
+            <select id="platform">
+                <option value="hotstar">Hotstar</option>
+                <option value="prime">Amazon Prime</option>
+                <option value="netflix">Netflix</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Total Duration (Minutes):</label>
+            <input type="number" id="totalTime" placeholder="Eg: 120">
+        </div>
+
+        <div class="form-group">
+            <label>Peak Hours Duration (Minutes):</label>
+            <input type="number" id="peakTime" placeholder="Eg: 30" value="0">
+            <span id="error-msg" class="error">Peak time cannot be more than total time!</span>
+        </div>
+
+        <button onclick="calculateBill()">Generate Bill</button>
+
+        <div id="result">
+            <div class="result-line">Base Rate: <span id="res-rate">0</span>/min</div>
+            <div class="result-line">Normal Cost: <span id="res-normal">0</span></div>
+            <div class="result-line">Peak Cost (1.5x): <span id="res-peak">0</span></div>
+            <div class="result-line total-amount">Total Bill: <span id="res-total">0</span></div>
+        </div>
+    </div>
+
+    <script>
+        function calculateBill() {
+            const platform = document.getElementById('platform').value;
+            const totalMinutes = parseInt(document.getElementById('totalTime').value);
+            const peakMinutes = parseInt(document.getElementById('peakTime').value) || 0;
+            if (peakMinutes > totalMinutes) {
+                document.getElementById('error-msg').style.display = 'block';
+                document.getElementById('result').style.display = 'none';
+                return;
+            } else {
+                document.getElementById('error-msg').style.display = 'none';
+            }
+            if (!totalMinutes) {
+                alert("Please enter Total Duration");
+                return;
+            }
+
+            const normalMinutes = totalMinutes - peakMinutes;
+
+            let rates = {};
+
+            if (totalMinutes <= 100) {
+                rates = { hotstar: 2, prime: 3, netflix: 5 };
+            }
+            else if (totalMinutes <= 500) {
+                rates = { hotstar: 3, prime: 4, netflix: 6 };
+            }
+            else if (totalMinutes <= 1000) {
+                rates = { hotstar: 5, prime: 6, netflix: 7 };
+            }
+            else {
+                rates = { hotstar: 8, prime: 10, netflix: 9 };
+            }
+
+            const baseRate = rates[platform];
+            const normalCost = normalMinutes * baseRate;
+            const peakCost = peakMinutes * (baseRate * 1.5);
+            const totalBill = normalCost + peakCost;
+            document.getElementById('res-rate').innerText = baseRate;
+            document.getElementById('res-normal').innerText = normalCost.toFixed(2);
+            document.getElementById('res-peak').innerText = peakCost.toFixed(2);
+            document.getElementById('res-total').innerText = totalBill.toFixed(2);
+            document.getElementById('result').style.display = 'block';
+        }
+    </script>
+</body>
+
+</html>
